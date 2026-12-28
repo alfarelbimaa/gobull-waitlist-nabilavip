@@ -37,6 +37,10 @@ try {
 if (data === null || typeof data !== "object" || Array.isArray(data)) {
   fail("POST.json must hold one JSON object");
 }
+const keys = Object.keys(data as Record<string, unknown>);
+if (keys.length !== 1 || keys[0] !== "url") {
+  fail(`POST.json must hold only "url", found: ${keys.join(", ") || "none"}`);
+}
 const url = (data as { url?: unknown }).url;
 if (typeof url !== "string") fail('POST.json needs a "url" string');
 const match = STATUS.exec(url);
@@ -44,6 +48,7 @@ if (match === null) fail(`not a plain X status URL: ${url}`);
 if (match[1].toLowerCase() !== ACCOUNT) {
   fail(`post belongs to @${match[1]}, this entry is @${ACCOUNT}`);
 }
+if (match[2].length < 10) fail(`status id looks truncated: ${match[2]}`);
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "POST.json"), raw);
